@@ -18,6 +18,8 @@
 
 .toolbar { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
 
+.card-title { display: block; font-weight: 600; margin-bottom: 0.75rem; }
+
 .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
 .form-field { display: flex; flex-direction: column; gap: 0.3rem; }
 .form-field label { font-size: 0.85rem; color: var(--color-muted); }

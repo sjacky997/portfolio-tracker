@@ -4,8 +4,17 @@ import { STORES } from "../../core/schema.js";
 import { buildBackup, parseBackup, backupFileName } from "../../core/backup.js";
 import { genId } from "../../core/id.js";
 import { clearAllRecords } from "./import-export.service.js";
+import { buildCSV, csvFileName, CSV_SPECS } from "./csv-export.js";
 
 const EXPORT_STORES = STORES.map((s) => s.name).filter((n) => n !== "importBatches");
+
+const CSV_EXPORTS = [
+  { store: "accounts", label: "帳戶 CSV" },
+  { store: "products", label: "產品 CSV" },
+  { store: "transactions", label: "交易 CSV" },
+  { store: "dividends", label: "股息 CSV" },
+  { store: "cashflows", label: "現金流 CSV" },
+];
 
 async function exportBackup() {
   const data = {};
@@ -19,6 +28,19 @@ async function exportBackup() {
   a.remove();
   URL.revokeObjectURL(url);
   toast("備份已匯出", "success");
+}
+
+async function exportCSV(store) {
+  const records = await getAll(store);
+  const csv = buildCSV(store, records);
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = h("a", { href: url, download: csvFileName(store) });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  toast(`已匯出 ${records.length} 筆 ${CSV_SPECS[store].file} CSV`, "success");
 }
 
 async function restoreBackup(file) {
@@ -103,4 +125,16 @@ export function mount(root) {
 
   card.append(exportBtn, restoreBtn, clearBtn, fileInput);
   root.append(card);
+
+  const csvCard = h("div", { class: "card" }, [
+    h("p", { class: "card-title", text: "匯出 CSV（試算表用，金額已換算主單位）" }),
+  ]);
+  for (const item of CSV_EXPORTS) {
+    csvCard.append(h("button", {
+      class: "btn",
+      text: item.label,
+      onclick: () => exportCSV(item.store),
+    }));
+  }
+  root.append(csvCard);
 }
