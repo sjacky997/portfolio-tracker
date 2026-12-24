@@ -3,6 +3,7 @@ import { getAll, clearStore, bulkPut, put } from "../../core/db.js";
 import { STORES } from "../../core/schema.js";
 import { buildBackup, parseBackup, backupFileName } from "../../core/backup.js";
 import { genId } from "../../core/id.js";
+import { clearAllRecords } from "./import-export.service.js";
 
 const EXPORT_STORES = STORES.map((s) => s.name).filter((n) => n !== "importBatches");
 
@@ -58,6 +59,29 @@ async function restoreBackup(file) {
   });
 }
 
+function confirmClear() {
+  openModal({
+    title: "清除所有紀錄",
+    body: [
+      h("p", { text: "此動作會刪除所有帳戶、產品、交易、股息、現金流、價格、快照與匯入記錄，且無法復原。" }),
+      h("p", { text: "將保留主題與基準幣種等設定。建議先匯出 JSON 備份，稍後可再還原，還原時會覆蓋目前資料、不會重複累加。" }),
+    ],
+    actions: [
+      { label: "取消", onClick: (c) => c() },
+      {
+        label: "清除紀錄",
+        danger: true,
+        onClick: async (c) => {
+          await clearAllRecords();
+          c();
+          toast("已清除所有紀錄", "success");
+          setTimeout(() => window.location.reload(), 400);
+        },
+      },
+    ],
+  });
+}
+
 export function mount(root) {
   clear(root);
   root.append(h("div", { class: "page-header" }, [h("h1", { text: "匯入匯出" })]));
@@ -71,11 +95,12 @@ export function mount(root) {
     text: "從 JSON 備份還原",
     onclick: () => fileInput.click(),
   });
+  const clearBtn = h("button", { class: "btn btn-danger", text: "清除紀錄", onclick: confirmClear });
   fileInput.addEventListener("change", () => {
     if (fileInput.files[0]) restoreBackup(fileInput.files[0]);
     fileInput.value = "";
   });
 
-  card.append(exportBtn, restoreBtn, fileInput);
+  card.append(exportBtn, restoreBtn, clearBtn, fileInput);
   root.append(card);
 }

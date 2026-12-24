@@ -13,8 +13,8 @@
 - **現金流**：定存／債券的型別、起息日、到期日、本金、利率、票息／利息、週期、稅。
 - **Dashboard**：帳戶／產品／交易／股息／現金流筆數 KPI、目前持倉表、股息分幣種彙總。
 - **設定**：基準幣種、主題（淺色／深色／跟隨系統），側邊欄可快速切換淺／深色。
-- **備份還原**：一鍵匯出 JSON 備份、由 JSON 覆蓋還原，含 `schemaVersion` 檢查。
-- **測試**：19 個單元測試（money、dates、validation、csv、backup、aggregation）。
+- **備份還原**：一鍵匯出 JSON 備份、由 JSON 覆蓋還原（含 `schemaVersion` 檢查），可一鍵清除所有業務紀錄（保留主題與幣種設定）。
+- **測試**：21 個單元測試（money、dates、validation、csv、backup、aggregation、schema）。
 
 ## 規劃中（尚未實作）
 

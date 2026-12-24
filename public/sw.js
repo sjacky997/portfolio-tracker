@@ -1,6 +1,6 @@
 // Service Worker: 快取靜態資源以支援離線使用。
 // 業務資料仍存於 IndexedDB，SW 不快取業務資料。
-const CACHE_NAME = "portfolio-tracker-v7";
+const CACHE_NAME = "portfolio-tracker-v8";
 const ASSETS = [
   "/",
   "/index.html",

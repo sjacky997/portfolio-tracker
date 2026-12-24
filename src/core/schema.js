@@ -14,3 +14,6 @@ export const STORES = [
   { name: "settings", keyPath: "key" },
   { name: "importBatches", keyPath: "id", indexes: [{ keyPath: "imported_at" }] },
 ];
+
+// 業務紀錄 store：清除紀錄時會清空；settings 保留（主題、基準幣種等偏好）。
+export const RECORD_STORES = STORES.filter((s) => s.name !== "settings").map((s) => s.name);

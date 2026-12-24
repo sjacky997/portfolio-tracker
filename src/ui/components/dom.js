@@ -41,8 +41,9 @@ export function openModal({ title, body, actions = [] }) {
 
   const close = () => overlay.remove();
   actions.forEach((a) => {
+    const btnClass = a.primary ? "btn btn-primary" : a.danger ? "btn btn-danger" : "btn";
     const btn = h("button", {
-      class: a.primary ? "btn btn-primary" : "btn",
+      class: btnClass,
       text: a.label,
       onclick: () => a.onClick(close),
     });
