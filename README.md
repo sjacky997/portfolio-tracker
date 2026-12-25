@@ -15,7 +15,8 @@
 - **設定**：基準幣種、主題（淺色／深色／跟隨系統），側邊欄可快速切換淺／深色。
 - **備份還原**：一鍵匯出 JSON 備份、由 JSON 覆蓋還原（含 `schemaVersion` 檢查），可一鍵清除所有業務紀錄（保留主題與幣種設定）。
 - **CSV 匯出**：帳戶／產品／交易／股息／現金流可個別匯出 CSV（UTF-8 BOM、金額主單位小數），可直接用 WPS／Excel 開啟。
-- **測試**：25 個單元測試（money、dates、validation、csv、backup、aggregation、schema、csv-export）。
+- **產品列表**：點擊表頭（代號、名稱、型別、板塊、市場、幣種）即可排序，活動欄位顯示 ↑／↓ 箭頭，再點切換遞增／遞減；群組欄位內自動按代號排序（數字按數值、英文在後、空值排最後）。
+- **測試**：32 個單元測試（money、dates、validation、csv、backup、aggregation、schema、csv-export、sort）。
 
 ## 規劃中（尚未實作）
 

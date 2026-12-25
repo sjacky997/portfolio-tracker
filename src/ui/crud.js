@@ -1,6 +1,7 @@
 // 通用 CRUD 頁面工廠：列表 + 表單彈窗 + 刪除確認。
 import { h, clear, toast, openModal } from "./components/dom.js";
 import { toMinor, toMajor } from "../core/money.js";
+import { sortBy } from "../core/sort.js";
 import {
   CURRENCIES, PRODUCT_TYPES, TXN_TYPES, FLOW_TYPES, FREQUENCIES,
 } from "../core/constants.js";
@@ -86,7 +87,17 @@ export async function renderCrud(root, cfg) {
   root.append(toolbar, tableWrap);
 
   let rows = [];
+  let sortKey = cfg.sort?.key || null;
+  let sortDir = cfg.sort?.direction || "asc";
   const dynamicOptions = { account: [], product: [] };
+
+  function sortKeyOf(col) {
+    return col.sortKey || col.key;
+  }
+
+  function currentSortCol() {
+    return cfg.columns.find((c) => sortKeyOf(c) === sortKey) || null;
+  }
 
   async function loadDynamicOptions() {
     if (cfg.loadAccounts) dynamicOptions.account = await cfg.loadAccounts();
@@ -130,14 +141,46 @@ export async function renderCrud(root, cfg) {
       tableWrap.append(h("div", { class: "empty", text: "尚無資料，點擊「新增」建立第一筆。" }));
       return;
     }
+    const sortCol = currentSortCol();
+    const displayRows = sortKey
+      ? sortBy(rows, {
+          key: sortKey,
+          direction: sortDir,
+          secondaryKey: cfg.secondaryKey || null,
+          accessor: sortCol?.accessor || null,
+        })
+      : rows;
     const table = h("table", { class: "table" });
     const thead = h("thead");
     const headRow = h("tr");
-    cfg.columns.forEach((c) => headRow.append(h("th", { text: c.label })));
+    cfg.columns.forEach((c) => {
+      const th = h("th");
+      if (c.sortable) {
+        const active = sortKeyOf(c) === sortKey;
+        const arrow = active ? (sortDir === "asc" ? "↑" : "↓") : "⇅";
+        th.classList.add("sortable");
+        th.append(
+          h("span", { class: "th-label", text: c.label }),
+          h("span", { class: `sort-arrow${active ? " active" : ""}`, text: arrow })
+        );
+        th.addEventListener("click", () => {
+          if (active) {
+            sortDir = sortDir === "asc" ? "desc" : "asc";
+          } else {
+            sortKey = sortKeyOf(c);
+            sortDir = "asc";
+          }
+          renderTable();
+        });
+      } else {
+        th.textContent = c.label;
+      }
+      headRow.append(th);
+    });
     headRow.append(h("th", { text: "操作" }));
     thead.append(headRow);
     const tbody = h("tbody");
-    rows.forEach((row) => {
+    displayRows.forEach((row) => {
       const tr = h("tr");
       cfg.columns.forEach((c) => {
         const text = c.render ? c.render(row) : row[c.key] ?? "";

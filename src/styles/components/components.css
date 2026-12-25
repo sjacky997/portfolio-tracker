@@ -16,7 +16,7 @@
 .btn-sm { padding: 0.25rem 0.6rem; font-size: 0.8rem; }
 .btn + .btn { margin-left: 0.5rem; }
 
-.toolbar { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+.toolbar { display: flex; gap: 0.5rem; margin-bottom: 1rem; align-items: center; }
 
 .card-title { display: block; font-weight: 600; margin-bottom: 0.75rem; }
 
